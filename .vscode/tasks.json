@@ -1,0 +1,84 @@
+{
+  "version": "2.0.0",
+  "inputs": [
+    {
+      "id": "proMiniBoard",
+      "type": "pickString",
+      "description": "Choose the Pro Mini voltage/clock variant",
+      "options": [
+        "arduino:avr:pro:cpu=8MHzatmega328",
+        "arduino:avr:pro:cpu=16MHzatmega328"
+      ]
+    },
+    {
+      "id": "sketch",
+      "type": "pickString",
+      "description": "Choose which sketch to use",
+      "options": [
+        "epd1in54_V2",
+        "epd1in54_V2/loraWAN"
+      ]
+    },
+    {
+      "id": "serialPort",
+      "type": "promptString",
+      "description": "Serial port for the USB-to-serial adapter (find it with Arduino: List Ports)"
+    }
+  ],
+  "tasks": [
+    {
+      "label": "Arduino: Compile Sketch",
+      "type": "process",
+      "command": "/opt/homebrew/bin/arduino-cli",
+      "args": [
+        "compile",
+        "--fqbn",
+        "${input:proMiniBoard}",
+        "${workspaceFolder}/${input:sketch}"
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Arduino: Compile and Upload Sketch",
+      "type": "process",
+      "command": "/opt/homebrew/bin/arduino-cli",
+      "args": [
+        "compile",
+        "--fqbn",
+        "${input:proMiniBoard}",
+        "--port",
+        "${input:serialPort}",
+        "--upload",
+        "${workspaceFolder}/${input:sketch}"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Arduino: List Ports",
+      "type": "process",
+      "command": "/opt/homebrew/bin/arduino-cli",
+      "args": [
+        "board",
+        "list"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Arduino: Serial Monitor (57600 baud)",
+      "type": "process",
+      "command": "/opt/homebrew/bin/arduino-cli",
+      "args": [
+        "monitor",
+        "--port",
+        "${input:serialPort}",
+        "--config",
+        "baudrate=57600"
+      ],
+      "problemMatcher": []
+    }
+  ]
+}
